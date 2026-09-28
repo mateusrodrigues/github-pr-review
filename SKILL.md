@@ -113,10 +113,15 @@ Every inline comment and the top-level summary follow the
   | `question` | you suspect a problem but aren't sure — ask rather than assert. |
   | `todo` | small, necessary, uncontroversial change (e.g. "add this to the changelog"). |
   | `chore` | a process step that must happen before merge (e.g. "run the migration script") — link the process if one exists. |
-  | `praise` | something genuinely done well. Leave at least one per review if there's honestly something to praise — never fake it. |
   | `thought` / `note` | an idea or observation worth recording; always non-blocking. |
+
+  Do **not** use the `praise` label, and don't write praise comments under any
+  other label. No "nice use of X", no "clean implementation", no compliment
+  tacked onto the front of a real comment. A review carries only comments that
+  ask for or propose a change, or record a genuine observation or question. If
+  a file is fine, say nothing about it.
 - **decorations** — parenthesized, comma-separated, only when they add clarity. No space between the label and the opening parenthesis (e.g. `issue(blocking)`, `suggestion(non-blocking, security)`):
-  - `(blocking)` / `(non-blocking)` — whether this specific comment must be resolved before merge. Add this explicitly on `issue` and `suggestion` comments since those are the ones whose blocking status is ambiguous by default; skip it on labels that are non-blocking by definition (`nitpick`, `praise`, `thought`, `note`) unless you're overriding the default.
+  - `(blocking)` / `(non-blocking)` — whether this specific comment must be resolved before merge. Add this explicitly on `issue` and `suggestion` comments since those are the ones whose blocking status is ambiguous by default; skip it on labels that are non-blocking by definition (`nitpick`, `thought`, `note`) unless you're overriding the default.
   - `(if-minor)` — resolve only if the fix is trivial; otherwise fine as-is.
   - Domain tags like `(security)`, `(test)`, `(perf)` are fine when they help the author triage, but don't stack more than one or two — a wall of decorations defeats the purpose.
 - **subject** — the whole point, in one line. State the problem or the
@@ -129,11 +134,11 @@ Every inline comment and the top-level summary follow the
 - `**nitpick**: rename to isValid — reads clearer at the call site.`
 - `**issue**(blocking): user can be undefined here if fetch() 404s.` + discussion: `This throws before the check below runs — move the null check up.`
 - `**question**(non-blocking): This removes the auth check that was here before — intentional, or leftover from a rebase?`
-- `**praise**: Clean use of the existing retry helper instead of hand-rolling backoff here.`
 
 **Bad (avoid this style):**
 - `I think this might potentially be an issue because if the user object happens to be undefined for some reason, which could occur if the fetch request fails to find a matching user, then this line would throw an error, so it might be worth considering adding a null check here just to be safe.`
 - `Great work overall! Just a small nitpick here 😊 — maybe consider possibly renaming this variable if you think it makes sense?` (no label, no decoration, padded with hedging and praise it doesn't need)
+- `**praise**: Clean use of the existing retry helper instead of hand-rolling backoff here.` (praise comments don't belong in a review at all)
 
 Encode each comment's `body` as `"**<label>**[decorations]: <subject>\n\n<discussion>"` (omit the blank line and discussion when there is none).
 
@@ -164,8 +169,11 @@ Write a JSON payload:
   naturally fits, but stays short — one line, sometimes two. It is not a
   restatement of every comment. Examples:
   - Requesting changes: `**issue**(blocking): Two issues inline (null check, removed auth check) — rest looks solid.`
-  - Approving clean: `**praise**: LGTM.`
+  - Approving clean: `**note**: LGTM.`
   - Approving with nits: `**nitpick**: LGTM, a couple of small nits inline, nothing blocking.`
+
+  The summary is not a place to route praise around the rule above — "LGTM" is
+  the whole approval, with no appended compliments.
 - General observations that aren't tied to a specific line (e.g. "consider
   splitting this PR" or a question about overall approach) go in `body` too,
   briefly, in the same `**label**[decorations]: subject` form — don't force them into a line
@@ -234,5 +242,6 @@ enough unless they ask to see the detail.
   files), still review it, but keep the same comment density — don't
   manufacture extra nitpicks just because there's more surface area. Silence
   on a file you found no issues with is fine and expected.
-- **No issues at all, nothing to say**: approve with a bare `**praise**: LGTM.`
-  and no inline comments. That's a complete, correct review — don't pad it.
+- **No issues at all, nothing to say**: approve with a bare `**note**: LGTM.`
+  and no inline comments. That's a complete, correct review — don't pad it
+  with praise for the parts that were fine.
