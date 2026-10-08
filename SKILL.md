@@ -50,6 +50,21 @@ gh api repos/<owner>/<repo>/contents/<path>?ref=<headRefName> --jq '.content' | 
 but don't go spelunking through the whole repo by default — the diff plus a
 little targeted context is usually enough for a review of this kind.
 
+#### Linked issue tickets
+
+If an issue ticket is listed in the PR (Linear, Jira, etc.), read that
+ticket's content (through the service's MCP, if available) to gather more
+context. Look for ticket references in the PR title, body, and branch name —
+e.g. a Linear ID like `ENG-123`, a Jira key like `PROJ-456`, or a link to the
+ticket. For GitHub issues (`Fixes #123`), use
+`gh issue view <number> --repo <owner>/<repo>`.
+
+Use the ticket to check whether the PR actually does what was asked: missing
+acceptance criteria, scope creep, or a fix for a different problem than the
+one reported are all worth a comment. If no MCP for that service is
+available, or the ticket can't be fetched, skip it and review from the PR
+alone — don't block the review on it.
+
 ### 3. Compute addressable lines
 
 GitHub's review API only accepts inline comments on lines that are actually
